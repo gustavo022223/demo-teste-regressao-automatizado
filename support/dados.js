@@ -1,7 +1,7 @@
 // Geracao de dados de teste com Faker.
 // A credencial fixa e o usuario inicial do servidor (definido em app.js). O resto e gerado a cada execucao.
-const { fakerPT_BR: faker } = require('@faker-js/faker');
-const { USUARIO_INICIAL } = require('../app');
+import { fakerPT_BR as faker } from '@faker-js/faker';
+import { USUARIO_INICIAL } from '../app.js';
 
 // Para reproduzir uma execucao que falhou:  FAKER_SEED=123 npm test
 if (process.env.FAKER_SEED) faker.seed(Number(process.env.FAKER_SEED));
@@ -40,6 +40,6 @@ function senhaIncorreta() {
   return senha;
 }
 
-module.exports = {
+export {
   ADMIN, usuarioNovo, senhaValida, senhaCurta, senhaSoLetras, senhaSoNumeros, senhaIncorreta
 };

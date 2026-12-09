@@ -3,16 +3,12 @@
   "version": "1.0.0",
   "description": "Demo de teste de regressao automatizado: login, cadastro e home (Express + Playwright + Postman/Newman)",
   "private": true,
+  "type": "module",
   "scripts": {
     "start": "node server.js",
-    "start:quebrado": "node server.quebrado.js",
     "test": "playwright test",
-    "test:quebrado": "playwright test --config=playwright.quebrado.config.js",
-    "test:entrega": "playwright test --config=playwright.entrega.config.js",
-    "test:entrega:quebrado": "playwright test --config=playwright.entrega.quebrado.config.js",
     "report": "playwright show-report",
-    "api": "newman run postman/api.postman_collection.json",
-    "api:quebrado": "newman run postman/api.postman_collection.json --env-var baseUrl=http://localhost:3001"
+    "api": "newman run postman/api.postman_collection.json"
   },
   "license": "ISC",
   "dependencies": {

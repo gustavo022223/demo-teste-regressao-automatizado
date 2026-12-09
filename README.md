@@ -25,14 +25,28 @@ A senha precisa ter **no mínimo 8 caracteres, com letras e números** (`TAMANHO
 
 ## Demo de regressão
 
-O `server.js` (porta 3000) está correto. O `server.quebrado.js` (porta 3001) simula uma alteração
-indevida: `TAMANHO_MINIMO` passou de 8 para 80.
+O `server.js` vem com os valores corretos e, ao lado de cada um, a linha da regressão comentada:
 
-1. **Versão estável:** `npm test` (todos os testes passam). `npm run report` abre o relatório HTML.
-2. **Reexecução dos mesmos testes na versão alterada:** `npm run test:quebrado` (os testes que dependem
-   da regra de senha falham).
-3. **Correção:** com `TAMANHO_MINIMO = 8`, `npm test` volta a ficar verde.
+```js
+const TAMANHO_MINIMO = 8;
+// const TAMANHO_MINIMO = 80; // regressão
 
+const CAMPO_TOKEN = 'token';
+//const CAMPO_TOKEN = 'tokenJwt'; // regressão
+```
+
+| Regressão | Alteração em `server.js` | Tipo |
+|-----------|--------------------------|------|
+| 1 | `TAMANHO_MINIMO` passa de `8` para `80` | regra de negócio alterada |
+| 2 | `CAMPO_TOKEN` passa de `'token'` para `'tokenJwt'` | contrato da API alterado (o servidor responde 200, mas o frontend não acha o campo `token`) |
+
+Roteiro (aplique **uma** regressão por vez):
+
+1. **Versão estável:** `npm test` (os 27 testes passam). `npm run report` abre o relatório HTML.
+2. **Alteração:** troque a linha do valor correto pela linha da regressão e rode os **mesmos testes** de novo com `npm test`.
+   - Regressão 1: 18 testes falham (os que dependem da regra de senha).
+   - Regressão 2: 5 testes falham (CT01, CT09, CC10, HM02 e HM03, que dependem do login).
+3. **Correção:** volte ao valor original e `npm test` volta a ficar verde.
 
 ## Testes
 
@@ -41,8 +55,9 @@ indevida: `TAMANHO_MINIMO` passou de 8 para 80.
 | Interface (E2E) | Playwright       | `npm test`                                      |
 | API             | Postman / Newman | `npm start` e, em outro terminal, `npm run api` |
 
-Para a API na versão com regressão: `npm run start:quebrado` e `npm run api:quebrado`.
 A coleção está em `postman/api.postman_collection.json` e deve ser executada inteira e na ordem.
+Para ver a regressão na API, altere o `server.js`, reinicie o `npm start` e rode `npm run api` de novo
+(regressão 1: 20 asserções falham; regressão 2: 4 falham).
 
 ### Casos de teste de interface
 
@@ -97,12 +112,8 @@ A coleção está em `postman/api.postman_collection.json` e deve ser executada 
 
 ## Evidências (prints e vídeos)
 
-`npm test` grava vídeo e screenshot apenas dos testes que falham. Para registrar todos:
-
-```bash
-npm run test:entrega
-npm run test:entrega:quebrado
-```
+O Playwright grava vídeo e screenshot dos testes que **falham**. Eles aparecem no relatório (`npm run report`)
+e na pasta `test-results/`. Para a execução verde, use um print do relatório ou do terminal.
 
 ## GitHub Actions
 
@@ -112,12 +123,12 @@ O workflow `.github/workflows/testes.yml` executa, a cada `push` e `pull request
 ## Estrutura
 
 ```
-app.js, server.js, server.quebrado.js   backend (correto e com regressão)
+app.js, server.js                       backend
 public/                                 páginas (login, cadastro, home)
 pages/                                  Page Objects
 support/dados.js                        dados de teste (Faker)
 tests/                                  testes Playwright
 postman/                                coleção Postman
-playwright*.config.js                   configurações do Playwright
+playwright.config.js                    configuração do Playwright
 .github/workflows/testes.yml            CI (GitHub Actions)
 ```

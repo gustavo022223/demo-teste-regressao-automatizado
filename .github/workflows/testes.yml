@@ -18,7 +18,7 @@ jobs:
 
       - run: npm ci
 
-      # Guarda o Chromium entre execuções (evita baixar tudo de novo)
+      # Guarda o Chromium entre execuções
       - uses: actions/cache@v6
         id: playwright-cache
         with:
@@ -37,7 +37,7 @@ jobs:
       - name: Testes de interface (Playwright)
         run: npm test
 
-      # Testes de API do Postman (sobe o servidor em segundo plano e roda a coleção)
+      # Testes de API (sobe o servidor em segundo plano e roda a coleção)
       - name: Testes de API (Newman)
         run: |
           node server.js &

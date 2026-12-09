@@ -18,7 +18,6 @@ class CadastroPage {
     await this.page.goto('/cadastro');
   }
 
-  // Por padrao a confirmacao repete a senha
   async cadastrar(usuario, senha, confirmacao = senha) {
     if (usuario) await this.usuario.fill(usuario);
     if (senha) await this.senha.fill(senha);
@@ -27,4 +26,4 @@ class CadastroPage {
   }
 }
 
-module.exports = { CadastroPage };
+export { CadastroPage };

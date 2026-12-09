@@ -1,8 +1,8 @@
-const { test, expect } = require('@playwright/test');
-const { CadastroPage } = require('../pages/CadastroPage');
-const { LoginPage } = require('../pages/LoginPage');
-const { HomePage } = require('../pages/HomePage');
-const { ADMIN, usuarioNovo, senhaValida, senhaCurta, senhaSoLetras, senhaSoNumeros } = require('../support/dados');
+import { test, expect } from '@playwright/test';
+import { CadastroPage } from '../pages/CadastroPage.js';
+import { LoginPage } from '../pages/LoginPage.js';
+import { HomePage } from '../pages/HomePage.js';
+import { ADMIN, usuarioNovo, senhaValida, senhaCurta, senhaSoLetras, senhaSoNumeros } from '../support/dados.js';
 
 let cadastro;
 

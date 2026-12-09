@@ -1,6 +1,6 @@
-// Rotas da API (login, cadastro, sessao), compartilhadas pelo server.js e pelo server.quebrado.js
-const express = require('express');
-const crypto = require('crypto');
+// Rotas da API (login, cadastro, sessao), compartilhadas pelo server.js
+import express from 'express';
+import crypto from 'node:crypto';
 
 // Usuario que ja existe quando o servidor sobe (os testes tambem usam este valor)
 const USUARIO_INICIAL = { usuario: 'admin', senha: 'senha1234' };
@@ -8,7 +8,7 @@ const USUARIO_INICIAL = { usuario: 'admin', senha: 'senha1234' };
 const ehTexto = valor => typeof valor === 'string';
 const vazio = valor => !ehTexto(valor) || valor.trim() === '';
 
-// ---- Hash de senha (scrypt, nativo do Node): guarda "sal:hash", nunca a senha em texto puro ----
+// ---- Hash de senha (scrypt, nativo do Node): guarda "sal:hash" ----
 function hashSenha(senha) {
   const sal = crypto.randomBytes(16);
   const hash = crypto.scryptSync(senha, sal, 64);
@@ -31,12 +31,14 @@ const HASH_FALSO = hashSenha('senha-falsa-para-igualar-o-tempo');
  * @param {number} [opcoes.sessaoMs=1800000]   duracao da sessao (30 min)
  * @param {number} [opcoes.maxTentativas=5]    senhas erradas seguidas ate bloquear o login do usuario
  * @param {number} [opcoes.bloqueioMs=60000]   duracao do bloqueio (1 min)
+ * @param {string} [opcoes.campoToken='token']  nome do campo do token na resposta do POST /login
  */
 function criarApp(TAMANHO_MINIMO, opcoes = {}) {
   const {
     sessaoMs = 30 * 60 * 1000,
     maxTentativas = 5,
-    bloqueioMs = 60 * 1000
+    bloqueioMs = 60 * 1000,
+    campoToken = 'token'
   } = opcoes;
 
   const app = express();
@@ -52,7 +54,7 @@ function criarApp(TAMANHO_MINIMO, opcoes = {}) {
   // ---- limite de tentativas de login ----
   function segundosDeBloqueio(usuario) {
     const t = tentativas.get(usuario);
-    if (!t || !t.bloqueadoAte) return 0;
+    if (!t?.bloqueadoAte) return 0;
     const restante = t.bloqueadoAte - Date.now();
     if (restante <= 0) { tentativas.delete(usuario); return 0; }
     return Math.ceil(restante / 1000);
@@ -113,7 +115,7 @@ function criarApp(TAMANHO_MINIMO, opcoes = {}) {
       tentativas.delete(usuario);
       const token = crypto.randomUUID();
       sessoes.set(token, { usuario, expiraEm: Date.now() + sessaoMs });
-      return res.status(200).json({ token });
+      return res.status(200).json({ [campoToken]: token });
     }
 
     registrarFalha(usuario);
@@ -169,7 +171,5 @@ function criarApp(TAMANHO_MINIMO, opcoes = {}) {
   return app;
 }
 
-module.exports = criarApp;
-module.exports.USUARIO_INICIAL = USUARIO_INICIAL;
-module.exports.hashSenha = hashSenha;
-module.exports.verificarSenha = verificarSenha;
+export default criarApp;
+export { USUARIO_INICIAL, hashSenha, verificarSenha };

@@ -21,7 +21,7 @@ function destacarCampo(campos, nome) {
 
 // Checklist ao vivo dos requisitos da senha (usado no cadastro).
 // ATENCAO (intencional na demo): o minimo "8" esta fixo aqui e no HTML, separado do TAMANHO_MINIMO do
-// servidor. Se o servidor mudar (ex.: server.quebrado.js usa 80), o checklist continua marcando 8 --
+// servidor. Se o servidor mudar (ex.: TAMANHO_MINIMO = 80 no server.js), o checklist continua marcando 8 --
 // uma regressao que so o backend revela.
 function atualizarRequisitos(valor) {
   document.getElementById('req-tamanho').classList.toggle('ok', valor.length >= 8);
