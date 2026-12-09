@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="initial-scale=1, width=device-width">
+  <link href="/vendor/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/images/if.png" rel="icon">
+  <link href="/styles.css" rel="stylesheet">
+  <title>LogIF: Página inicial</title>
+</head>
+<body>
+  <nav class="navbar navbar-expand-md navbar-light">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/home"><span class="logo">log <img class="img-if" src="/images/if.png" alt="IF"></span></a>
+    </div>
+  </nav>
+
+  <main class="container py-5 text-center">
+    <!-- Fica oculto ate o servidor confirmar que o usuario esta logado -->
+    <div class="form" id="conteudo" style="display:none">
+      <h1 class="h3" id="boas-vindas" data-testid="boas-vindas"></h1>
+      <hr>
+      <p>Você está autenticado.</p>
+      <button class="btn btn-outline-success mx-auto w-75" id="sair" data-testid="botao-sair" type="button">Sair</button>
+    </div>
+  </main>
+
+  <script>
+    const token = sessionStorage.getItem('token');
+    const cabecalho = { Authorization: 'Bearer ' + token };
+
+    function voltarParaLogin() {
+      sessionStorage.removeItem('token');
+      window.location.replace('/');
+    }
+
+    // Pagina protegida: sem sessao valida, volta para o login
+    (async () => {
+      let resp = null;
+      try {
+        resp = token ? await fetch('/me', { headers: cabecalho }) : null;
+      } catch { /* servidor fora do ar: trata como sem sessao */ }
+      if (!resp || !resp.ok) return voltarParaLogin();
+
+      const { usuario } = await resp.json();
+      document.getElementById('boas-vindas').textContent = `Bem-vindo, ${usuario}!`;
+      document.getElementById('conteudo').style.display = 'block';
+    })();
+
+    document.getElementById('sair').addEventListener('click', async () => {
+      try {
+        await fetch('/logout', { method: 'POST', headers: cabecalho });
+      } catch { /* mesmo sem resposta do servidor, encerra a sessao neste navegador */ }
+      voltarParaLogin();
+    });
+  </script>
+</body>
+</html>

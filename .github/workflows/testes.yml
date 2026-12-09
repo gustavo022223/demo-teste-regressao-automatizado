@@ -1,0 +1,41 @@
+name: Regressão
+
+# Roda a suíte a cada push e a cada Pull Request
+on:
+  push:
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      # Testes de interface (o Playwright sobe o servidor sozinho)
+      - name: Testes de interface (Playwright)
+        run: npm test
+
+      # Testes de API do Postman (sobe o servidor em segundo plano e roda a coleção)
+      - name: Testes de API (Newman)
+        run: |
+          node server.js &
+          for i in $(seq 1 20); do curl -sf http://localhost:3000/ > /dev/null && break; sleep 1; done
+          npm run api
+
+      # Guarda o relatório do Playwright mesmo quando algum teste falha
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relatorio-playwright
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore

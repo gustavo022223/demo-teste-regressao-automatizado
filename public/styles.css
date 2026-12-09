@@ -1,0 +1,115 @@
+* {
+    font-family: Arial, Helvetica, sans-serif;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+body {
+    min-height: 100vh;
+    background-color: #34AD4A;
+
+    display: flex;
+    flex-direction: column;
+}
+
+nav {
+    background-color: white;
+}
+
+.logo {
+    color: #127C25;
+    font-weight: bold;
+    font-size: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.img-if {
+    height: 40px;
+    width: auto;
+    object-fit: contain;
+}
+
+a {
+    text-decoration: none;
+}
+
+.container-fluid {
+    max-width: 1000px;
+}
+
+.form {
+    width: 80%;
+    max-width: 400px;
+    background-color: rgb(255, 255, 255);
+    border-radius: 5px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .1), 0 8px 16px rgba(0, 0, 0, .1);
+    padding: 20px 10px;
+}
+
+main {
+    flex: 1;                 
+    display: flex;
+    justify-content: center;        
+    align-items: center; 
+}
+
+#msg {
+    min-height: 1.5rem;
+    font-weight: bold;
+    color: #127C25;
+}
+
+/* ---- Feedback visual das validações ---- */
+.requisitos {
+    list-style: none;
+    padding: 0;
+    margin: -4px 0 12px;
+    font-size: 13px;
+    text-align: left;
+    color: #6c757d;
+}
+
+.requisitos li::before {
+    content: "✗";
+    display: inline-block;
+    width: 1.2em;
+    font-weight: bold;
+    color: #dc3545;
+}
+
+.requisitos li.ok {
+    color: #127C25;
+}
+
+.requisitos li.ok::before {
+    content: "✓";
+    color: #127C25;
+}
+
+#msg.erro,
+#msg.sucesso {
+    padding: 8px 10px;
+    border-radius: 5px;
+    border: 1px solid;
+}
+
+#msg.erro {
+    color: #842029;
+    background-color: #f8d7da;
+    border-color: #f5c2c7;
+    animation: tremer 0.35s;
+}
+
+#msg.sucesso {
+    color: #0f5132;
+    background-color: #d1e7dd;
+    border-color: #badbcc;
+}
+
+@keyframes tremer {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+}

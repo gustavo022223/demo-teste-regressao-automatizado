@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="initial-scale=1, width=device-width">
+  <link href="/vendor/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/images/if.png" rel="icon">
+  <link href="/styles.css" rel="stylesheet">
+  <title>LogIF: Criar uma conta</title>
+</head>
+<body>
+  <nav class="navbar navbar-expand-md navbar-light">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/"><span class="logo">log <img class="img-if" src="/images/if.png" alt="IF"></span></a>
+    </div>
+  </nav>
+
+  <main class="container py-5 text-center">
+    <div class="form">
+      <h1 class="h3">Criar uma conta</h1>
+      <hr>
+      <form class="mx-auto w-75" id="form-cadastro" novalidate>
+        <div class="mb-3">
+          <label for="usuario" class="visually-hidden">Nome de usuário(a)</label>
+          <input autofocus class="form-control" id="usuario" data-testid="campo-usuario" placeholder="Nome de usuário(a)" type="text" spellcheck="false">
+        </div>
+        <div class="mb-3">
+          <label for="senha" class="visually-hidden">Senha</label>
+          <input class="form-control" id="senha" data-testid="campo-senha" placeholder="Senha" type="password" autocomplete="new-password">
+        </div>
+        <ul class="requisitos" id="requisitos" data-testid="requisitos" aria-label="Requisitos da senha">
+          <li id="req-tamanho" data-testid="req-tamanho">Mínimo de 8 caracteres</li>
+          <li id="req-letras" data-testid="req-letras">Contém letras</li>
+          <li id="req-numeros" data-testid="req-numeros">Contém números</li>
+        </ul>
+        <div class="mb-3">
+          <label for="confirmacao" class="visually-hidden">Confirme a senha</label>
+          <input class="form-control" id="confirmacao" data-testid="campo-confirmacao" placeholder="Confirme a senha" type="password" autocomplete="new-password">
+        </div>
+        <button class="btn btn-success mx-auto w-100" id="cadastrar" data-testid="botao-cadastrar" type="submit">Criar conta</button>
+        <p id="msg" data-testid="mensagem" class="mt-3 mb-0" role="alert"></p>
+        <p id="aviso" data-testid="aviso-redirecionamento" class="text-muted small mt-2 mb-0" style="display:none">Redirecionando para o login...</p>
+      </form>
+      <hr>
+      <a href="/" data-testid="link-login">Já tenho conta · Entrar</a>
+    </div>
+  </main>
+
+  <script src="/comum.js"></script>
+  <script>
+    const usuarioEl = document.getElementById('usuario');
+    const senhaEl = document.getElementById('senha');
+    const confirmacaoEl = document.getElementById('confirmacao');
+    const msg = document.getElementById('msg');
+    const ATRASO_REDIRECIONAMENTO_MS = 2000; // tempo para ler a mensagem de sucesso
+    const todos = [usuarioEl, senhaEl, confirmacaoEl];
+    const campos = { usuario: usuarioEl, senha: senhaEl, confirmacao: confirmacaoEl };
+
+    todos.forEach(el =>
+      el.addEventListener('input', () => el.classList.remove('is-invalid', 'is-valid')));
+    senhaEl.addEventListener('input', () => atualizarRequisitos(senhaEl.value));
+
+    document.getElementById('form-cadastro').addEventListener('submit', async (evento) => {
+      evento.preventDefault(); // envia pelo fetch, sem recarregar a pagina
+      limparEstados(todos, msg);
+
+      const { ok, dados } = await enviar('/cadastro', {
+        usuario: usuarioEl.value, senha: senhaEl.value, confirmacao: confirmacaoEl.value
+      });
+
+      if (ok) {
+        todos.forEach(el => el.classList.add('is-valid'));
+        mostrarMensagem(msg, dados.mensagem, 'sucesso');
+        document.getElementById('aviso').style.display = 'block';
+        setTimeout(() => { window.location.href = '/'; }, ATRASO_REDIRECIONAMENTO_MS);
+      } else {
+        destacarCampo(campos, dados.campo);
+        mostrarMensagem(msg, dados.erro || 'Erro no cadastro', 'erro');
+      }
+    });
+  </script>
+</body>
+</html>

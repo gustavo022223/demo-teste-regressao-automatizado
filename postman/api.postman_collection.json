@@ -1,0 +1,728 @@
+{
+  "info": {
+    "name": "Demo Regressao - API (Login, Cadastro e Home)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Rode a coleção inteira, na ordem (Collection Runner ou 'npm run api'): a pasta Home usa o token salvo pelo CT01 da pasta Login. Requisições rodadas isoladamente podem falhar por falta desse token."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "novoUsuario",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Login",
+      "item": [
+        {
+          "name": "CT01 - Login válido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario\": \"admin\", \"senha\": \"senha1234\"}"
+            },
+            "url": "{{baseUrl}}/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Retorna token', () => pm.expect(pm.response.json()).to.have.property('token'));",
+                  "pm.collectionVariables.set('token', pm.response.json().token);",
+                  "pm.test('Sem cabeçalho X-Powered-By', () => pm.expect(pm.response.headers.has('X-Powered-By')).to.be.false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT02 - Senha incorreta (formato válido)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario\": \"admin\", \"senha\": \"errada123\"}"
+            },
+            "url": "{{baseUrl}}/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Mensagem: Credenciais inválidas', () => pm.expect(pm.response.json().erro).to.eql('Credenciais inválidas'));",
+                  "pm.test('Campo destacado: senha', () => pm.expect(pm.response.json().campo).to.eql('senha'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT03 - Usuário vazio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"senha\": \"senha1234\"}"
+            },
+            "url": "{{baseUrl}}/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensagem: Usuário obrigatório', () => pm.expect(pm.response.json().erro).to.eql('Usuário obrigatório'));",
+                  "pm.test('Campo destacado: usuario', () => pm.expect(pm.response.json().campo).to.eql('usuario'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT04 - Senha vazia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario\": \"admin\"}"
+            },
+            "url": "{{baseUrl}}/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensagem: Senha obrigatória', () => pm.expect(pm.response.json().erro).to.eql('Senha obrigatória'));",
+                  "pm.test('Campo destacado: senha', () => pm.expect(pm.response.json().campo).to.eql('senha'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT05 - Senha com menos de 8 caracteres",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario\": \"admin\", \"senha\": \"abc123\"}"
+            },
+            "url": "{{baseUrl}}/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensagem: A senha deve ter no mínimo 8 caracteres', () => pm.expect(pm.response.json().erro).to.eql('A senha deve ter no mínimo 8 caracteres'));",
+                  "pm.test('Campo destacado: senha', () => pm.expect(pm.response.json().campo).to.eql('senha'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT06 - Senha só com letras",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario\": \"admin\", \"senha\": \"somenteletras\"}"
+            },
+            "url": "{{baseUrl}}/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensagem: A senha deve conter letras e números', () => pm.expect(pm.response.json().erro).to.eql('A senha deve conter letras e números'));",
+                  "pm.test('Campo destacado: senha', () => pm.expect(pm.response.json().campo).to.eql('senha'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CT07 - Senha só com números",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario\": \"admin\", \"senha\": \"12345678\"}"
+            },
+            "url": "{{baseUrl}}/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensagem: A senha deve conter letras e números', () => pm.expect(pm.response.json().erro).to.eql('A senha deve conter letras e números'));",
+                  "pm.test('Campo destacado: senha', () => pm.expect(pm.response.json().campo).to.eql('senha'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cadastro",
+      "item": [
+        {
+          "name": "CC01 - Cadastro válido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario\": \"{{novoUsuario}}\", \"senha\": \"senha1234\", \"confirmacao\": \"senha1234\"}"
+            },
+            "url": "{{baseUrl}}/cadastro"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('novoUsuario', pm.variables.replaceIn('{{$randomUserName}}') + Math.floor(Math.random() * 10000));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Mensagem de sucesso', () => pm.expect(pm.response.json().mensagem).to.eql('Cadastro realizado com sucesso'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CC02 - Usuário vazio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"senha\": \"senha1234\", \"confirmacao\": \"senha1234\"}"
+            },
+            "url": "{{baseUrl}}/cadastro"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensagem: Usuário obrigatório', () => pm.expect(pm.response.json().erro).to.eql('Usuário obrigatório'));",
+                  "pm.test('Campo destacado: usuario', () => pm.expect(pm.response.json().campo).to.eql('usuario'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CC03 - Senha vazia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario\": \"outro\", \"confirmacao\": \"\"}"
+            },
+            "url": "{{baseUrl}}/cadastro"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensagem: Senha obrigatória', () => pm.expect(pm.response.json().erro).to.eql('Senha obrigatória'));",
+                  "pm.test('Campo destacado: senha', () => pm.expect(pm.response.json().campo).to.eql('senha'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CC04 - Senha com menos de 8 caracteres",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario\": \"outro\", \"senha\": \"abc123\", \"confirmacao\": \"abc123\"}"
+            },
+            "url": "{{baseUrl}}/cadastro"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensagem: A senha deve ter no mínimo 8 caracteres', () => pm.expect(pm.response.json().erro).to.eql('A senha deve ter no mínimo 8 caracteres'));",
+                  "pm.test('Campo destacado: senha', () => pm.expect(pm.response.json().campo).to.eql('senha'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CC05 - Senha sem números",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario\": \"outro\", \"senha\": \"somenteletras\", \"confirmacao\": \"somenteletras\"}"
+            },
+            "url": "{{baseUrl}}/cadastro"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensagem: A senha deve conter letras e números', () => pm.expect(pm.response.json().erro).to.eql('A senha deve conter letras e números'));",
+                  "pm.test('Campo destacado: senha', () => pm.expect(pm.response.json().campo).to.eql('senha'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CC06 - Confirmação diferente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario\": \"outro\", \"senha\": \"senha1234\", \"confirmacao\": \"senha9999\"}"
+            },
+            "url": "{{baseUrl}}/cadastro"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Mensagem: As senhas não coincidem', () => pm.expect(pm.response.json().erro).to.eql('As senhas não coincidem'));",
+                  "pm.test('Campo destacado: confirmacao', () => pm.expect(pm.response.json().campo).to.eql('confirmacao'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CC07 - Usuário já cadastrado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario\": \"admin\", \"senha\": \"senha1234\", \"confirmacao\": \"senha1234\"}"
+            },
+            "url": "{{baseUrl}}/cadastro"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Mensagem: Usuário já cadastrado', () => pm.expect(pm.response.json().erro).to.eql('Usuário já cadastrado'));",
+                  "pm.test('Campo destacado: usuario', () => pm.expect(pm.response.json().campo).to.eql('usuario'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CC08 - Login do usuário recém-cadastrado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario\": \"{{novoUsuario}}\", \"senha\": \"senha1234\"}"
+            },
+            "url": "{{baseUrl}}/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Retorna token', () => pm.expect(pm.response.json()).to.have.property('token'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Validação de entrada",
+      "item": [
+        {
+          "name": "VL01 - Login sem corpo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Resposta é JSON', () => pm.response.to.be.json);",
+                  "pm.test('Mensagem: Usuário obrigatório', () => pm.expect(pm.response.json().erro).to.eql('Usuário obrigatório'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "VL02 - Login com JSON inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{x"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Resposta é JSON', () => pm.response.to.be.json);",
+                  "pm.test('Mensagem: JSON inválido', () => pm.expect(pm.response.json().erro).to.eql('JSON inválido'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "VL03 - Cadastro sem corpo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/cadastro"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Resposta é JSON', () => pm.response.to.be.json);",
+                  "pm.test('Mensagem: Usuário obrigatório', () => pm.expect(pm.response.json().erro).to.eql('Usuário obrigatório'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "VL04 - Cadastro com usuário só com espaços",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cadastro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario\":\"   \",\"senha\":\"senha1234\",\"confirmacao\":\"senha1234\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Resposta é JSON', () => pm.response.to.be.json);",
+                  "pm.test('Mensagem: Usuário obrigatório', () => pm.expect(pm.response.json().erro).to.eql('Usuário obrigatório'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "VL05 - Cadastro com usuário em formato inválido (lista)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/cadastro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"usuario\":[\"a\"],\"senha\":\"senha1234\",\"confirmacao\":\"senha1234\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Resposta é JSON', () => pm.response.to.be.json);",
+                  "pm.test('Mensagem: Usuário obrigatório', () => pm.expect(pm.response.json().erro).to.eql('Usuário obrigatório'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Home",
+      "item": [
+        {
+          "name": "HM01 - /me com token válido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Retorna o usuário', () => pm.expect(pm.response.json().usuario).to.eql('admin'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "HM02 - /me sem token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Não autenticado', () => pm.expect(pm.response.json().erro).to.eql('Não autenticado'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "HM03 - Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Sessão encerrada', () => pm.expect(pm.response.json().mensagem).to.eql('Sessão encerrada'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "HM04 - /me após logout",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Token não vale mais', () => pm.expect(pm.response.json().erro).to.eql('Não autenticado'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="initial-scale=1, width=device-width">
+  <link href="/vendor/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/images/if.png" rel="icon">
+  <link href="/styles.css" rel="stylesheet">
+  <title>LogIF: Entrar</title>
+</head>
+<body>
+  <nav class="navbar navbar-expand-md navbar-light">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/"><span class="logo">log <img class="img-if" src="/images/if.png" alt="IF"></span></a>
+    </div>
+  </nav>
+
+  <main class="container py-5 text-center">
+    <div class="form">
+      <h1 class="h3">Entrar</h1>
+      <hr>
+      <form class="mx-auto w-75" id="form-login" novalidate>
+        <div class="mb-3">
+          <label for="usuario" class="visually-hidden">Nome de usuário(a)</label>
+          <input autofocus class="form-control" id="usuario" data-testid="campo-usuario" placeholder="Nome de usuário(a)" type="text" spellcheck="false">
+        </div>
+        <div class="mb-3">
+          <label for="senha" class="visually-hidden">Senha</label>
+          <input class="form-control" id="senha" data-testid="campo-senha" placeholder="Senha" type="password" autocomplete="current-password">
+        </div>
+        <button class="btn btn-success mx-auto w-100" id="entrar" data-testid="botao-entrar" type="submit">Entrar</button>
+        <p id="msg" data-testid="mensagem" class="mt-3 mb-0" role="alert"></p>
+      </form>
+      <hr>
+      <a href="/cadastro" data-testid="link-cadastro">Criar uma conta</a>
+    </div>
+  </main>
+
+  <script src="/comum.js"></script>
+  <script>
+    const usuarioEl = document.getElementById('usuario');
+    const senhaEl = document.getElementById('senha');
+    const msg = document.getElementById('msg');
+    const campos = { usuario: usuarioEl, senha: senhaEl };
+
+    [usuarioEl, senhaEl].forEach(el =>
+      el.addEventListener('input', () => el.classList.remove('is-invalid', 'is-valid')));
+
+    document.getElementById('form-login').addEventListener('submit', async (evento) => {
+      evento.preventDefault(); // envia pelo fetch, sem recarregar a pagina
+      limparEstados([usuarioEl, senhaEl], msg);
+
+      const { ok, status, dados } = await enviar('/login', {
+        usuario: usuarioEl.value, senha: senhaEl.value
+      });
+
+      if (ok && dados.token) {
+        sessionStorage.setItem('token', dados.token);
+        window.location.href = '/home';
+      } else {
+        if (status === 401) { // usuario ou senha incorretos -> destaca os dois campos
+          usuarioEl.classList.add('is-invalid');
+          senhaEl.classList.add('is-invalid');
+        } else {
+          destacarCampo(campos, dados.campo);
+        }
+        mostrarMensagem(msg, dados.erro || 'Erro no login', 'erro');
+      }
+    });
+
+  </script>
+</body>
+</html>
