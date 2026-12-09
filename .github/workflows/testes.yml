@@ -9,15 +9,29 @@ jobs:
   testes:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
 
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+
+      # Guarda o Chromium entre execuções (evita baixar tudo de novo)
+      - uses: actions/cache@v6
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Instalar Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Instalar dependências do sistema (Chromium em cache)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
 
       # Testes de interface (o Playwright sobe o servidor sozinho)
       - name: Testes de interface (Playwright)
@@ -31,7 +45,7 @@ jobs:
           npm run api
 
       # Guarda o relatório do Playwright mesmo quando algum teste falha
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: relatorio-playwright
