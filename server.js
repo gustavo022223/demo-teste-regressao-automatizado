@@ -2,11 +2,11 @@
 //   REGRESSAO 2 (contrato da API):  CAMPO_TOKEN = 'tokenJwt'
 import criarApp from './app.js';
 
-const TAMANHO_MINIMO = 8;
-// const TAMANHO_MINIMO = 80; // regressão
+//const TAMANHO_MINIMO = 8;
+const TAMANHO_MINIMO = 80; // regressão
 
-const CAMPO_TOKEN = 'token';
-//const CAMPO_TOKEN = 'tokenJwt'; // regressão
+//const CAMPO_TOKEN = 'token';
+const CAMPO_TOKEN = 'tokenJwt'; // regressão
 
 const app = criarApp(TAMANHO_MINIMO, { campoToken: CAMPO_TOKEN });
 
